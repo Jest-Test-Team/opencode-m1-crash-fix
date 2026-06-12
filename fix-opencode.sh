@@ -18,6 +18,13 @@ else
 fi
 
 echo "[3/3] 以限制資源模式重新啟動 OpenCode..."
-/Applications/OpenCode.app/Contents/MacOS/OpenCode --disable-gpu --max-old-space-size=4096 &
+# 使用 nohup 並將輸出導向 /dev/null，讓 OpenCode 完全脫離終端機，
+# 避免關閉終端機後 stdout 管道斷裂導致 "write EIO" 崩潰。
+# 記憶體上限必須透過 --js-flags 傳遞，Electron 才會生效。
+nohup /Applications/OpenCode.app/Contents/MacOS/OpenCode \
+  --disable-gpu \
+  --js-flags="--max-old-space-size=4096" \
+  >/dev/null 2>&1 &
+disown
 
 echo "修復完成！OpenCode 正在以安全模式啟動。"
